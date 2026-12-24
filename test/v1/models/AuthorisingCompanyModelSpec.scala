@@ -16,10 +16,31 @@
 
 package v1.models
 
+import data.AuthorisingCompanyConstants.*
 import play.api.libs.json.{JsError, Json}
 import utils.BaseSpec
 
 class AuthorisingCompanyModelSpec extends BaseSpec {
+
+  "AuthorisingCompanyModel" must {
+
+    "correctly write to json" in {
+
+      val expectedValue = authorisingCompanyJson
+      val actualValue   = Json.toJson(authorisingCompanyModel)
+
+      actualValue shouldBe expectedValue
+    }
+
+    "correctly read from Json" in {
+
+      val expectedValue = authorisingCompanyModel
+      val actualValue   = authorisingCompanyJson.as[AuthorisingCompanyModel]
+
+      actualValue shouldBe expectedValue
+    }
+  }
+
   "fail to read from json" when {
     "there is type mismatch" in {
       Json.arr("a" -> "b").validate[AuthorisingCompanyModel] shouldBe a[JsError]

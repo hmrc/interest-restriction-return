@@ -16,14 +16,14 @@
 
 package v1.controllers
 
-import data.appointReportingCompany.AppointReportingCompanyConstants.*
+import data.abbreviatedReturn.AbbreviatedReturnConstants.*
 import play.api.http.Status.*
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.*
 import play.api.mvc.Results.Ok
 import play.api.test.FakeRequest
 import utils.BaseSpec
-import v1.models.appointReportingCompany.AppointReportingCompanyModel
+import v1.models.abbreviatedReturn.AbbreviatedReturnModel
 import play.api.test.Helpers.contentAsString
 import org.apache.pekko.util.Timeout
 
@@ -36,23 +36,23 @@ class BaseControllerSpec extends BaseSpec {
     val request: FakeRequest[JsObject] = fakeRequest.withBody(json)
 
     val result: Future[Result] = TestBaseController
-      .withJsonBody[AppointReportingCompanyModel](_ => Future.successful(Ok("Success")))(
+      .withJsonBody[AbbreviatedReturnModel](_ => Future.successful(Ok("Success")))(
         request,
-        implicitly[ClassTag[AppointReportingCompanyModel]],
-        AppointReportingCompanyModel.format
+        implicitly[ClassTag[AbbreviatedReturnModel]],
+        AbbreviatedReturnModel.abbreviatedReturnReads
       )
   }
 
-  class HandleValidationTest(model: AppointReportingCompanyModel) {
+  class HandleValidationTest(model: AbbreviatedReturnModel) {
 
     val result: Future[Result] = TestBaseController
-      .handleValidation[AppointReportingCompanyModel](model.validate)(_ => Future.successful(Ok("Success")))
+      .handleValidation[AbbreviatedReturnModel](model.validate)(_ => Future.successful(Ok("Success")))
   }
 
   "BaseController" when {
     ".withJsonBody" should {
       "return OK with the correct result" when {
-        "the body is a valid JSON and matches the model" in new WithJsonBodyTest(appointReportingCompanyJsonMax) {
+        "the body is a valid JSON and matches the model" in new WithJsonBodyTest(abbreviatedReturnUltimateParentJson) {
           status(result)        shouldBe OK
           await(bodyOf(result)) shouldBe "Success"
         }
@@ -60,11 +60,11 @@ class BaseControllerSpec extends BaseSpec {
 
       "return BAD_REQUEST with the appropriate error response" when {
         "the body is a valid JSON but does not match the model" in new WithJsonBodyTest(
-          invalidAppointReportingCompanyJson
+          abbreviatedReturnUltimateParentJson - "ukCompanies"
         ) {
           status(result)            shouldBe BAD_REQUEST
           await(jsonBodyOf(result)) shouldBe Json.obj(
-            "path"    -> "/authorisingCompanies",
+            "path"    -> "/ukCompanies",
             "code"    -> "JSON_VALIDATION_ERROR",
             "message" -> "error.path.missing"
           )
@@ -87,7 +87,7 @@ class BaseControllerSpec extends BaseSpec {
 
     ".handleValidation" should {
       "return OK with the correct result" when {
-        "the validation of the model is successful" in new HandleValidationTest(appointReportingCompanyModelMax) {
+        "the validation of the model is successful" in new HandleValidationTest(abbreviatedReturnUltimateParentModel) {
           status(result)        shouldBe OK
           await(bodyOf(result)) shouldBe "Success"
         }
@@ -95,13 +95,13 @@ class BaseControllerSpec extends BaseSpec {
 
       "return BAD_REQUEST with the appropriate error response" when {
         "the validation of the model fails" in new HandleValidationTest(
-          appointReportingCompanyModelMax.copy(authorisingCompanies = Seq.empty)
+          abbreviatedReturnUltimateParentModel.copy(ukCompanies = Seq.empty)
         ) {
           status(result)            shouldBe BAD_REQUEST
           await(jsonBodyOf(result)) shouldBe Json.obj(
-            "path"    -> "/authorisingCompanies",
-            "code"    -> "AUTHORISING_COMPANIES_EMPTY",
-            "message" -> "Enter at least 1 authorising company"
+            "path"    -> "/ukCompanies",
+            "code"    -> "COMPANIES_EMPTY",
+            "message" -> "You must provide details of all eligible UK companies"
           )
         }
       }

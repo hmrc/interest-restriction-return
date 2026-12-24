@@ -1,9 +1,5 @@
 # microservice specific routes
 
-POST       /reporting-company/appoint                   v1.controllers.AppointReportingCompanyController.appoint()
-
-POST       /reporting-company/appoint/validate          v1.controllers.AppointReportingCompanyController.validate()
-
 POST       /reporting-company/revoke                    v1.controllers.RevokeReportingCompanyController.revoke()
 
 POST       /reporting-company/revoke/validate           v1.controllers.RevokeReportingCompanyController.validate()
