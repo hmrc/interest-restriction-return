@@ -18,132 +18,6 @@ servers:
   - url: https://api.service.hmrc.gov.uk
     description: Production
 paths:
-  /organisations/interest-restriction/reporting-company/appoint:
-    post:
-      summary: Appoint a Reporting Company
-      description: Request to appoint a Reporting Company that can submit Interest Restriction Returns
-      tags:
-        - Reporting Company
-      operationId: appointAReportingCompany
-      parameters:
-        - $ref: '#/components/parameters/acceptHeader'
-        - $ref: '#/components/parameters/contentTypeHeader'
-        - $ref: '#/components/parameters/authorizationHeader'
-      security:
-        - user-restricted:
-            - write:interest-restriction-return
-      requestBody:
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: '#/components/schemas/organisationsInterestRestrictionReportingCompanyAppointRequest'
-            examples:
-              appointReportingCompany:
-                description: Appoint Reporting Company
-                value:
-                  agentDetails:
-                    agentActingOnBehalfOfCompany: true
-                    agentName: AAgent
-                  reportingCompany:
-                    companyName: ACompany
-                    ctutr: '1123456789'
-                    sameAsUltimateParent: true
-                  isReportingCompanyAppointingItself: false
-                  identityOfAppointingCompany:
-                    companyName: BCompany
-                    ctutr: '9999999999'
-                  authorisingCompanies:
-                    - companyName: CCompany
-                      utr: '5555555555'
-                  accountingPeriod:
-                    startDate: 2018-11-01
-                    endDate: 2019-12-01
-                  declaration: true
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/organisationsInterestRestrictionReportingCompanyAppointResponse'
-              examples:
-                success:
-                  $ref: '#/components/examples/ok'
-        '400':
-          $ref: '#/components/responses/400'
-        '401':
-          $ref: '#/components/responses/401'
-        '403':
-          $ref: '#/components/responses/403'
-        '404':
-          $ref: '#/components/responses/404'
-        '406':
-          $ref: '#/components/responses/406'
-        '500':
-          $ref: '#/components/responses/500'
-      deprecated: false
-  /organisations/interest-restriction/reporting-company/appoint/validate:
-    post:
-      summary: Validate Appointing a Reporting Company
-      description: Validates the payload for Appointing a Reporting Company without submitting the Appoint request
-      tags:
-        - Reporting Company
-      operationId: validateAppointingAReportingCompany
-      parameters:
-        - $ref: '#/components/parameters/acceptHeader'
-        - $ref: '#/components/parameters/contentTypeHeader'
-        - $ref: '#/components/parameters/authorizationHeader'
-      security:
-        - user-restricted:
-            - write:interest-restriction-return
-      requestBody:
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: '#/components/schemas/organisationsInterestRestrictionReportingCompanyAppointValidateRequest'
-            examples:
-              validateAppointReportingCompany:
-                description: Validate Appointing a Reporting Company
-                value:
-                  agentDetails:
-                    agentActingOnBehalfOfCompany: true
-                    agentName: AAgent
-                  reportingCompany:
-                    companyName: ACompany
-                    ctutr: '1123456789'
-                    sameAsUltimateParent: true
-                  isReportingCompanyAppointingItself: false
-                  identityOfAppointingCompany:
-                    companyName: BCompany
-                    ctutr: '9999999999'
-                  authorisingCompanies:
-                    - companyName: CCompany
-                      utr: '5555555555'
-                  accountingPeriod:
-                    startDate: 2018-11-01
-                    endDate: 2019-12-01
-                  declaration: true
-        required: true
-      responses:
-        '204':
-          description: No Content
-        '404':
-          $ref: '#/components/responses/404'
-        '500':
-          $ref: '#/components/responses/500'
-        '400':
-          $ref: '#/components/responses/400'
-        '401':
-          $ref: '#/components/responses/401'
-        '406':
-          $ref: '#/components/responses/406'
-        '403':
-          $ref: '#/components/responses/403'
-      deprecated: false
   /organisations/interest-restriction/reporting-company/revoke:
     post:
       summary: Revoke a Reporting Company
@@ -940,48 +814,6 @@ components:
           type: number
           description: Total disallowances for all accounting periods
       description: Details of the disallowances for the company's accounting periods
-    appointReportingCompanySchema:
-      additionalProperties: false
-      required:
-        - agentDetails
-        - reportingCompany
-        - authorisingCompanies
-        - isReportingCompanyAppointingItself
-        - accountingPeriod
-        - declaration
-      type: object
-      properties:
-        agentDetails:
-          allOf:
-            - $ref: '#/components/schemas/agentDetails'
-          description: Details of the agent where an agent is submitting on behalf of the reporting company
-        reportingCompany:
-          allOf:
-            - $ref: '#/components/schemas/reportingCompany'
-        authorisingCompanies:
-          minItems: 1
-          uniqueItems: true
-          type: array
-          items:
-            $ref: '#/components/schemas/authorisingCompany'
-          description: Details of companies authorising the appointment
-        isReportingCompanyAppointingItself:
-          type: boolean
-          description: Indicate whether the reporting company is appointing itself
-        identityOfAppointingCompany:
-          allOf:
-            - $ref: '#/components/schemas/identityOfAppointingCompany'
-        ultimateParentCompany:
-          title: ultimateParentCompany
-          allOf:
-            - $ref: '#/components/schemas/ultimateParent'
-        accountingPeriod:
-          allOf:
-            - $ref: '#/components/schemas/accountingPeriod'
-        declaration:
-          type: boolean
-          description: Statement to confirm the truth of the information given and that the authorising companies listed make up at least 50% of eligible companies in the group
-      description: Provides the ability to appoint a reporting company for the group
     authorisingCompany:
       title: authorisingCompany
       additionalProperties: false
@@ -1351,30 +1183,6 @@ components:
             $ref: '#/components/schemas/investorGroup'
           description: List investor groups the blended group ratio election relates to
       description: Details of the blended group ratio method of calculation
-    identityOfAppointingCompany:
-      title: identityOfAppointingCompany
-      additionalProperties: false
-      required:
-        - companyName
-      type: object
-      properties:
-        companyName:
-          pattern: ^[ -~¡-ÿĀ-ʯḀ-ỿ‐-―‘-‟₠-₿ÅK]{1,160}$
-          type: string
-          description: Name of the appointing company.
-        countryOfIncorporation:
-          type: string
-          description: Country of incorporation where the appointing company is not a UK company. A valid ISO 3166-1 2 Alpha Country Code.
-          example: US
-        ctutr:
-          pattern: ^[0-9]{10}$
-          type: string
-          description: Where the appointing company is a UK company, the Corporation Tax Unique Taxpayer Reference
-        legalEntityIdentifier:
-          pattern: ^[0-9A-Z]{18}[0-9]{2}$
-          type: string
-          description: A Legal Entity Identifier (LEI); format is as per the ISO 17442 standard - 18 uppercase alphabetic or numeric characters followed by 2 numeric characters
-      description: Details of the company appointing the reporting company
     interestAllowanceConsolidatedPartnership:
       title: interestAllowanceConsolidatedPartnership
       additionalProperties: false
@@ -1441,18 +1249,6 @@ components:
           pattern: ^[ -~¢-¥©®±×÷‐₠-₿−-∝≈≠≣-≥]{1,5000}$
           type: string
           description: Name of investment
-    organisationsInterestRestrictionReportingCompanyAppointRequest:
-      title: organisationsInterestRestrictionReportingCompanyAppointRequest
-      allOf:
-        - $ref: '#/components/schemas/appointReportingCompanySchema'
-    organisationsInterestRestrictionReportingCompanyAppointResponse:
-      title: organisationsInterestRestrictionReportingCompanyAppointResponse
-      allOf:
-        - $ref: '#/components/schemas/responseSchema'
-    organisationsInterestRestrictionReportingCompanyAppointValidateRequest:
-      title: organisationsInterestRestrictionReportingCompanyAppointValidateRequest
-      allOf:
-        - $ref: '#/components/schemas/appointReportingCompanySchema'
     organisationsInterestRestrictionReportingCompanyRevokeRequest:
       title: organisationsInterestRestrictionReportingCompanyRevokeRequest
       allOf:
@@ -1802,7 +1598,6 @@ tags:
     description: |
       These resources allow software packages to develop functionality that will:
 
-      - Appoint a Reporting Company to act on behalf of the group and file the Interest Restriction Return
       - Revoke an existing Reporting Company to remove them from acting on behalf of the group
   - name: Return Submission
     description: |

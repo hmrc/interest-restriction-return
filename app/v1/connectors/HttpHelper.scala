@@ -44,7 +44,6 @@ case class UnexpectedFailure(status: Int, body: String) extends ErrorResponse
 
 object HttpErrorMessages {
   val ABBREVIATED_ERROR = "Error returned when trying to submit abbreviated return"
-  val APPOINT_ERROR     = "Error returned when trying to appoint a reporting company"
   val FULL_ERROR        = "Error returned when trying to submit a full return"
   val REVOKE_ERROR      = "Error returned when trying to revoke a reporting company"
   val UNEXPECTED_ERROR  = "Invalid Json returned in Success response"
