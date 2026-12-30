@@ -144,140 +144,6 @@ paths:
         '403':
           $ref: '#/components/responses/403'
       deprecated: false
-  /organisations/interest-restriction/reporting-company/revoke:
-    post:
-      summary: Revoke a Reporting Company
-      description: Request to revoke a Reporting Company that can submit Interest Restriction Returns
-      tags:
-        - Reporting Company
-      operationId: revokeAReportingCompany
-      parameters:
-        - $ref: '#/components/parameters/acceptHeader'
-        - $ref: '#/components/parameters/contentTypeHeader'
-        - $ref: '#/components/parameters/authorizationHeader'
-      security:
-        - user-restricted:
-            - write:interest-restriction-return
-      requestBody:
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: '#/components/schemas/organisationsInterestRestrictionReportingCompanyRevokeRequest'
-            examples:
-              revokeReportingCompany:
-                description: Revoke Reporting Company
-                value:
-                  agentDetails:
-                    agentActingOnBehalfOfCompany: true
-                    agentName: AAgent
-                  reportingCompany:
-                    companyName: ACompany
-                    ctutr: '1123456789'
-                    sameAsUltimateParent: false
-                  isReportingCompanyRevokingItself: false
-                  companyMakingRevocation:
-                    companyName: BCompany
-                    ctutr: '9999999999'
-                  ultimateParentCompany:
-                    companyName: CCompany
-                    isUk: true
-                    ctutr: '1123456789'
-                  authorisingCompanies:
-                    - companyName: DCompany
-                      utr: '5555555555'
-                      consenting: true
-                  accountingPeriod:
-                    startDate: 2018-11-01
-                    endDate: 2019-12-01
-                  declaration: true
-        required: true
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - $ref: '#/components/schemas/organisationsInterestRestrictionReportingCompanyRevokeResponse'
-              examples:
-                success:
-                  $ref: '#/components/examples/ok'
-        '404':
-          $ref: '#/components/responses/404'
-        '500':
-          $ref: '#/components/responses/500'
-        '400':
-          $ref: '#/components/responses/400'
-        '401':
-          $ref: '#/components/responses/401'
-        '406':
-          $ref: '#/components/responses/406'
-        '403':
-          $ref: '#/components/responses/403'
-      deprecated: false
-  /organisations/interest-restriction/reporting-company/revoke/validate:
-    post:
-      summary: Validate Revoking a Reporting Company
-      description: Validates the payload for Revoking a Reporting Company without submitting the Revoke request
-      tags:
-        - Reporting Company
-      operationId: validateRevokingAReportingCompany
-      parameters:
-        - $ref: '#/components/parameters/acceptHeader'
-        - $ref: '#/components/parameters/contentTypeHeader'
-        - $ref: '#/components/parameters/authorizationHeader'
-      security:
-        - user-restricted:
-            - write:interest-restriction-return
-      requestBody:
-        content:
-          application/json:
-            schema:
-              allOf:
-                - $ref: '#/components/schemas/organisationsInterestRestrictionReportingCompanyRevokeValidateRequest'
-            examples:
-              validateRevokeReportingCompany:
-                description: Revoke Reporting Company
-                value:
-                  agentDetails:
-                    agentActingOnBehalfOfCompany: true
-                    agentName: AAgent
-                  reportingCompany:
-                    companyName: ACompany
-                    ctutr: '1123456789'
-                    sameAsUltimateParent: false
-                  isReportingCompanyRevokingItself: false
-                  companyMakingRevocation:
-                    companyName: BCompany
-                    ctutr: '9999999999'
-                  ultimateParentCompany:
-                    companyName: CCompany
-                    isUk: true
-                    ctutr: '1123456789'
-                  authorisingCompanies:
-                    - companyName: DCompany
-                      utr: '5555555555'
-                      consenting: true
-                  accountingPeriod:
-                    startDate: 2018-11-01
-                    endDate: 2019-12-01
-                  declaration: true
-        required: true
-      responses:
-        '204':
-          description: No Content
-        '404':
-          $ref: '#/components/responses/404'
-        '400':
-          $ref: '#/components/responses/400'
-        '401':
-          $ref: '#/components/responses/401'
-        '406':
-          $ref: '#/components/responses/406'
-        '403':
-          $ref: '#/components/responses/403'
-      deprecated: false
   /organisations/interest-restriction/return/full:
     post:
       summary: Post a Full Interest Restriction Return
@@ -1001,30 +867,6 @@ components:
         consenting:
           type: boolean
           description: Indicate whether the authorising company agrees to take on the group's restriction in its Corporation Tax return
-    companyMakingRevocation:
-      title: companyMakingRevocation
-      additionalProperties: false
-      required:
-        - companyName
-      type: object
-      properties:
-        companyName:
-          pattern: ^[ -~¡-ÿĀ-ʯḀ-ỿ‐-―‘-‟₠-₿ÅK]{1,160}$
-          type: string
-          description: Name of the revoking company.
-        countryOfIncorporation:
-          type: string
-          description: Country of incorporation where the revoking company is not a UK company. A valid ISO 3166-1 2 Alpha Country Code.
-          example: US
-        ctutr:
-          pattern: ^[0-9]{10}$
-          type: string
-          description: Revoking company's Corporation Tax Unique Taxpayer Reference.
-        legalEntityIdentifier:
-          pattern: ^[0-9A-Z]{18}[0-9]{2}$
-          type: string
-          description: A Legal Entity Identifier (LEI); format is as per the ISO 17442 standard - 18 uppercase alphabetic or numeric characters followed by 2 numeric characters
-      description: Details of the revoking company
     consolidatedPartnership:
       title: consolidatedPartnership
       additionalProperties: false
@@ -1453,18 +1295,6 @@ components:
       title: organisationsInterestRestrictionReportingCompanyAppointValidateRequest
       allOf:
         - $ref: '#/components/schemas/appointReportingCompanySchema'
-    organisationsInterestRestrictionReportingCompanyRevokeRequest:
-      title: organisationsInterestRestrictionReportingCompanyRevokeRequest
-      allOf:
-        - $ref: '#/components/schemas/revokeReportingCompanySchema'
-    organisationsInterestRestrictionReportingCompanyRevokeResponse:
-      title: organisationsInterestRestrictionReportingCompanyRevokeResponse
-      allOf:
-        - $ref: '#/components/schemas/responseSchema'
-    organisationsInterestRestrictionReportingCompanyRevokeValidateRequest:
-      title: organisationsInterestRestrictionReportingCompanyRevokeValidateRequest
-      allOf:
-        - $ref: '#/components/schemas/revokeReportingCompanySchema'
     organisationsInterestRestrictionReturnAbbreviatedRequest:
       title: organisationsInterestRestrictionReturnAbbreviatedRequest
       allOf:
@@ -1536,48 +1366,6 @@ components:
         acknowledgementReference:
           type: string
           description: Confirmation of submission with reference number
-    revokeReportingCompanySchema:
-      additionalProperties: false
-      required:
-        - agentDetails
-        - reportingCompany
-        - isReportingCompanyRevokingItself
-        - accountingPeriod
-        - authorisingCompanies
-        - declaration
-      type: object
-      properties:
-        agentDetails:
-          allOf:
-            - $ref: '#/components/schemas/agentDetails'
-          description: Details of the agent where an agent is submitting the revoke form on behalf of the group
-        reportingCompany:
-          allOf:
-            - $ref: '#/components/schemas/reportingCompany'
-        isReportingCompanyRevokingItself:
-          type: boolean
-          description: Indicate whether the reporting company is revoking itself
-        companyMakingRevocation:
-          allOf:
-            - $ref: '#/components/schemas/companyMakingRevocation'
-        ultimateParentCompany:
-          title: ultimateParentCompany
-          allOf:
-            - $ref: '#/components/schemas/ultimateParent'
-        accountingPeriod:
-          allOf:
-            - $ref: '#/components/schemas/accountingPeriod'
-        authorisingCompanies:
-          minItems: 1
-          uniqueItems: true
-          type: array
-          items:
-            $ref: '#/components/schemas/authorisingCompany'
-          description: Details of the companies authorising the revocation of the appointment
-        declaration:
-          type: boolean
-          description: Statement to confirm the truth of the information given and that the authorising companies listed make up at least 50% of eligible companies in the group
-      description: Provides the ability to revoke a reporting company from submitting for the group
     submissionType:
       title: submissionType
       enum:
@@ -1803,7 +1591,6 @@ tags:
       These resources allow software packages to develop functionality that will:
 
       - Appoint a Reporting Company to act on behalf of the group and file the Interest Restriction Return
-      - Revoke an existing Reporting Company to remove them from acting on behalf of the group
   - name: Return Submission
     description: |
       These resources allow software packages to develop functionality that will:
