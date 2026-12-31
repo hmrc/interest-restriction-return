@@ -24,22 +24,13 @@ import v1.connectors.HttpConnectorHeaders
 
 object HIPStub extends WireMockMethods with HttpConnectorHeaders {
 
-  private val appointReportingCompanyUrl: String = "/cir/appoint"
-  private val revokeReportingCompanyUrl: String  = "/cir/revoke"
-  private val abbreviatedReturnUrl: String       = "/cir/return/abbreviated"
-  private val fullReturnUrl: String              = "/cir/return"
+  private val revokeReportingCompanyUrl: String = "/cir/revoke"
+  private val abbreviatedReturnUrl: String      = "/cir/return/abbreviated"
+  private val fullReturnUrl: String             = "/cir/return"
 
   private val headersHip: Map[String, String] = Map(
     AUTHORIZATION_HEADER -> "Basic YXBpLWNsaWVudC1pZDphcGktY2xpZW50LXNlY3JldA=="
   )
-
-  def appointReportingCompanySuccess(response: JsValue): StubMapping =
-    when(method = POST, uri = appointReportingCompanyUrl, headers = headersHip)
-      .thenReturn(status = OK, body = response)
-
-  def appointReportingCompanyError: StubMapping =
-    when(method = POST, uri = appointReportingCompanyUrl, headers = headersHip)
-      .thenReturn(status = INTERNAL_SERVER_ERROR)
 
   def revokeReportingCompanySuccess(response: JsValue): StubMapping =
     when(method = POST, uri = revokeReportingCompanyUrl, headers = headersHip)
